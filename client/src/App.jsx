@@ -7,6 +7,9 @@ import Landing from './pages/Landing/Landing';
 import NotFound from './pages/NotFound/NotFound';
 import Placeholder from './pages/Placeholder/Placeholder';
 import Privacy from './pages/Privacy/Privacy';
+import Onboarding from './pages/Onboarding/Onboarding';
+import PostJob from './pages/PostJob/PostJob';
+import ProfileEdit from './pages/Profile/ProfileEdit';
 
 const DevUI = import.meta.env.DEV ? lazy(() => import('./pages/DevUI/DevUI')) : null;
 
@@ -24,15 +27,9 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
             {/* Soham */}
-            <Route
-              path="/onboarding"
-              element={<Placeholder title="Set up your profile" owner="Soham" />}
-            />
-            <Route
-              path="/profile/edit"
-              element={<Placeholder title="Edit profile" owner="Soham" />}
-            />
-            <Route path="/post" element={<Placeholder title="Post a moving job" owner="Soham" />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/profile/edit" element={<ProfileEdit />} />
+            <Route path="/post" element={<PostJob />} />
 
             {/* Atharva */}
             <Route path="/jobs" element={<Placeholder title="Find jobs" owner="Atharva" />} />

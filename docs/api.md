@@ -89,7 +89,104 @@ Public. Landing-page numbers; each can be `null` when there's no data yet.
 
 ---
 
-<!-- Soham: users, uploads, jobs (create/edit/cancel), price suggestion -->
+## Users (Soham)
+
+### `PUT /api/users/me`
+
+Save your own profile. Every field is optional, so send only what changed. Always sets `onboarded: true`, which means `{}` is "Skip for now". Unknown fields (email, ratings…) are ignored.
+
+```json
+{
+  "role": "helper",
+  "helperProfile": {
+    "skills": ["packing", "lifting"],
+    "vehicle": "suv",
+    "hourlyRate": 20,
+    "availability": { "days": ["Sa", "Su"], "preferredHours": "Mornings" },
+    "bio": "Junior in CS with an SUV."
+  }
+}
+```
+
+`role`: `poster | helper | both` · `skills`: `packing | lifting | assembly | driving` · `vehicle`: `none | sedan | suv | truck` · `hourlyRate`: 1–200 or `null` · `days`: `M T W Th F Sa Su` · `bio` ≤ 500 chars.
+
+`200` → your full user (same shape as `/auth/me`). Errors: `400 VALIDATION_ERROR`, `401`.
+
+### `GET /api/users/:id`
+
+`200` → public profile: the user object **without** `email`. Errors: `400 INVALID_ID`, `401`, `404 USER_NOT_FOUND`.
+
+## Uploads (Soham)
+
+### `POST /api/uploads/presign`
+
+Body: `{ "contentType": "image/jpeg", "size": 812345 }`. `contentType` is `image/jpeg | image/png | image/webp`; `size` (bytes) is optional, max 5 MB.
+
+```json
+{
+  "uploadUrl": "https://<bucket>.s3.us-east-2.amazonaws.com/jobs/<userId>/<uuid>.jpg?X-Amz-Signature=…",
+  "fileUrl": "https://<bucket>.s3.us-east-2.amazonaws.com/jobs/<userId>/<uuid>.jpg"
+}
+```
+
+Then `PUT` the file to `uploadUrl` within 5 minutes with the **same** `Content-Type` header, and save `fileUrl` in the job's `photos`. The client helper `uploadPhoto(file)` in `client/src/api/uploads.js` does both.
+Errors: `400 VALIDATION_ERROR`, `401`, `503 UPLOADS_NOT_CONFIGURED`.
+
+## Jobs: create, edit, cancel, price (Soham)
+
+### `POST /api/jobs`
+
+```json
+{
+  "title": "Studio move-out: Green St to Urbana",
+  "type": "full_move",
+  "date": "2027-05-15T15:00:00.000Z",
+  "estimatedHours": 3,
+  "helpersNeeded": 2,
+  "pickup": { "address": "1010 W Green St, Urbana", "floor": 3, "access": "stairs" },
+  "dropoff": { "address": "501 E Daniel St, Champaign", "access": "ground" },
+  "items": [{ "name": "Boxes", "quantity": 12 }, { "name": "Desk" }],
+  "photos": ["https://<bucket>.s3.us-east-2.amazonaws.com/jobs/<userId>/<uuid>.jpg"],
+  "vehicleNeeded": true,
+  "budgetPerHelper": 60,
+  "notes": "Buzz apt 3B"
+}
+```
+
+Rules: `type` is `packing | loading | hauling | full_move`; `date` must be in the future; `estimatedHours` 0.5–12; `helpersNeeded` 1–6; `budgetPerHelper` > 0; `access` is `ground | elevator | stairs`; up to 6 photos (https URLs). Both addresses are geocoded on the server (Nominatim, Champaign County only) and stored as `location: { type: 'Point', coordinates: [lng, lat] }`.
+
+`201` → the job (`status: "open"`, `poster`, `acceptedHelpers: []`, `id`, timestamps).
+Errors: `400 VALIDATION_ERROR` (`details[].path`, e.g. `date`), `400 ADDRESS_NOT_FOUND` (`details[0].path` is `pickup.address` or `dropoff.address`), `401`, `503 GEOCODER_UNAVAILABLE`.
+
+### `PATCH /api/jobs/:id`
+
+Poster only, while the job is `open`. Body: any subset of the `POST` fields. `pickup`/`dropoff` must be sent whole; the address is only re-geocoded if it changed.
+`200` → the updated job. Errors: `400 VALIDATION_ERROR`, `400 HELPERS_BELOW_ACCEPTED`, `403 FORBIDDEN`, `404 JOB_NOT_FOUND`, `409 JOB_NOT_EDITABLE`, `409 JOB_CHANGED`.
+
+### `DELETE /api/jobs/:id`
+
+Poster only, while `open` or `confirmed`. This is a soft cancel: the job becomes `cancelled`, pending offers become `declined`, and every helper with a pending or accepted offer gets a `job_cancelled` notification.
+`200` → the cancelled job. Errors: `400 INVALID_ID`, `403 FORBIDDEN`, `404 JOB_NOT_FOUND`, `409 JOB_NOT_CANCELLABLE`.
+
+### `GET /api/jobs/price-suggestion`
+
+Query: `hours` (required, 0.5–12), `helpers` (default 1), `stairsFloors` (default 0), `vehicleNeeded` (`1`/`0`), `date` (ISO, optional).
+
+Formula: `perHour = 18 + 2 × min(stairsFloors, 4) + (vehicle ? 4 : 0) + (peak week ? 3 : 0)`, `perHelper = round(perHour × hours)`, range ±$5. Peak weeks are May 1–20 and Aug 10–31 (Champaign time).
+
+```json
+{
+  "low": 88,
+  "high": 98,
+  "perHour": 31,
+  "perHelper": 93,
+  "total": 186,
+  "peakWeek": true,
+  "reason": "Based on 3 hrs, 3 flights of stairs, a vehicle and move-out week demand."
+}
+```
+
+Errors: `400 VALIDATION_ERROR`, `401`.
 
 <!-- Atharva: jobs feed + detail, offers (apply/withdraw/mine) -->
 

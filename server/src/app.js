@@ -9,6 +9,9 @@ import { config } from './config/env.js';
 import { errorHandler, notFoundApi } from './middleware/error.js';
 import authRoutes from './routes/auth.routes.js';
 import statsRoutes from './routes/stats.routes.js';
+import usersRoutes from './routes/users.routes.js';
+import uploadsRoutes from './routes/uploads.routes.js';
+import jobsRoutes from './routes/jobs.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
@@ -45,9 +48,9 @@ export function createApp() {
   api.use('/auth', authRoutes);
   api.use('/stats', statsRoutes);
   // Teammates mount their routers here, e.g.:
-  // api.use('/users', usersRoutes);            // Soham
-  // api.use('/uploads', uploadsRoutes);        // Soham
-  // api.use('/jobs', jobsRoutes);              // Soham + Atharva + Anshul
+  api.use('/users', usersRoutes); // Soham
+  api.use('/uploads', uploadsRoutes); // Soham
+  api.use('/jobs', jobsRoutes); // Soham + Atharva + Anshul
   // api.use('/offers', offersRoutes);          // Atharva + Anshul
   // api.use('/reviews', reviewsRoutes);        // Anshul
   // api.use('/notifications', notificationsRoutes); // Anshul

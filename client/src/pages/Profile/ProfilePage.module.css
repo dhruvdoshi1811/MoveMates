@@ -1,0 +1,12 @@
+.page {
+  max-width: 760px;
+}
+.header {
+  margin-bottom: var(--space-6);
+}
+.header h1 {
+  margin-bottom: var(--space-2);
+}
+.header p {
+  margin: 0;
+}

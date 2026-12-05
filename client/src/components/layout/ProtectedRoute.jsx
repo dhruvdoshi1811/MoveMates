@@ -3,8 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Spinner } from '../ui';
 
 // Users who haven't finished onboarding are sent to /onboarding first.
-// TODO(Soham): flip to true once /onboarding can save the profile (PUT /api/users/me sets onboarded).
-export const ONBOARDING_REDIRECT_ENABLED = false;
+export const ONBOARDING_REDIRECT_ENABLED = true;
 
 /**
  * Wrap logged-in routes:
