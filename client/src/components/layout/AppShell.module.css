@@ -1,0 +1,16 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.main {
+  flex: 1;
+  outline: none;
+  /* leave room for the fixed mobile tab bar */
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .main {
+    padding-bottom: 0;
+  }
+}

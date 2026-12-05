@@ -1,0 +1,53 @@
+.display {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.sm {
+  font-size: var(--font-size-sm);
+}
+.md {
+  font-size: var(--font-size-md);
+}
+.star {
+  color: var(--color-star);
+}
+.value {
+  font-weight: var(--font-weight-semibold);
+}
+.count {
+  color: var(--color-text-muted);
+  font-size: 0.9em;
+}
+
+.input {
+  display: inline-flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  color: var(--color-border-strong);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+.option:hover {
+  transform: scale(1.1);
+}
+.on {
+  color: var(--color-star);
+}
+.option:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
