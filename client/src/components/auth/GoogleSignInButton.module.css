@@ -1,0 +1,28 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  min-height: 44px;
+}
+.button {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.hidden {
+  visibility: hidden;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
