@@ -6,6 +6,7 @@ import { Spinner } from './components/ui';
 import Landing from './pages/Landing/Landing';
 import NotFound from './pages/NotFound/NotFound';
 import Placeholder from './pages/Placeholder/Placeholder';
+import Privacy from './pages/Privacy/Privacy';
 
 const DevUI = import.meta.env.DEV ? lazy(() => import('./pages/DevUI/DevUI')) : null;
 
@@ -18,6 +19,7 @@ export default function App() {
     <Suspense fallback={<Spinner size="lg" />}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/privacy" element={<Privacy />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>

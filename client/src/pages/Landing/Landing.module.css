@@ -216,3 +216,6 @@
 .footer p {
   margin: 0;
 }
+.footerLinks {
+  margin-top: var(--space-2) !important;
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
@@ -193,6 +193,9 @@ export default function Landing() {
           <p>
             MoveMates is a CS 409 course project by Team CloseAI. Posters and helpers are
             responsible for their own items and safety.
+          </p>
+          <p className={styles.footerLinks}>
+            <Link to="/privacy">Privacy policy</Link>
           </p>
         </div>
       </footer>
