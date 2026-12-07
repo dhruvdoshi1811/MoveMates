@@ -1,0 +1,46 @@
+.wrap {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.map {
+  height: 60vh;
+  min-height: 360px;
+  width: 100%;
+  /* keep Leaflet's panes under the nav bar and modals */
+  z-index: 0;
+  font-family: var(--font-sans);
+}
+.pinWrap {
+  background: none;
+  border: 0;
+}
+.pin {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  border: 2px solid var(--color-surface);
+}
+:global(.leaflet-marker-icon:focus-visible) .pin {
+  box-shadow: var(--focus-ring);
+}
+.origin {
+  fill: var(--color-accent);
+  fill-opacity: 1;
+  stroke: var(--color-surface);
+  stroke-width: 3;
+}
+.popup {
+  margin: calc(-1 * var(--space-2));
+}
+.popup :global(article) {
+  border: 0;
+  box-shadow: none;
+}

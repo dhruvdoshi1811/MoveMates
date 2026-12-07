@@ -10,6 +10,10 @@ import Privacy from './pages/Privacy/Privacy';
 import Onboarding from './pages/Onboarding/Onboarding';
 import PostJob from './pages/PostJob/PostJob';
 import ProfileEdit from './pages/Profile/ProfileEdit';
+import Browse from './pages/Jobs/Browse';
+import JobDetail from './pages/Jobs/JobDetail';
+import Apply from './pages/Jobs/Apply';
+import MyApplications from './pages/MyApplications/MyApplications';
 
 const DevUI = import.meta.env.DEV ? lazy(() => import('./pages/DevUI/DevUI')) : null;
 
@@ -32,16 +36,10 @@ export default function App() {
             <Route path="/post" element={<PostJob />} />
 
             {/* Atharva */}
-            <Route path="/jobs" element={<Placeholder title="Find jobs" owner="Atharva" />} />
-            <Route path="/jobs/:id" element={<Placeholder title="Job details" owner="Atharva" />} />
-            <Route
-              path="/jobs/:id/apply"
-              element={<Placeholder title="Apply to job" owner="Atharva" />}
-            />
-            <Route
-              path="/applications"
-              element={<Placeholder title="My applications" owner="Atharva" />}
-            />
+            <Route path="/jobs" element={<Browse />} />
+            <Route path="/jobs/:id" element={<JobDetail />} />
+            <Route path="/jobs/:id/apply" element={<Apply />} />
+            <Route path="/applications" element={<MyApplications />} />
 
             {/* Anshul */}
             <Route path="/my-jobs" element={<Placeholder title="My jobs" owner="Anshul" />} />

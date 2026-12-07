@@ -6,6 +6,7 @@ import { asyncHandler } from '../middleware/error.js';
 import { validate } from '../middleware/validate.js';
 import { suggestPrice } from '../services/pricing.service.js';
 import { cancelJob, createJob, updateJob } from '../services/jobs.service.js';
+import { CAMPUS, getJobDetail, listJobs } from '../services/browse.service.js';
 
 const router = Router();
 
@@ -102,7 +103,49 @@ router.delete(
 );
 
 // ---------------------------------------------------------------- Atharva
-// GET /  (feed) and GET /:id (detail) go here.
+const feedQuerySchema = z.object({
+  dateRange: z.enum(['today', 'week', 'all']).default('all'),
+  types: z
+    .string()
+    .optional()
+    .transform((s) =>
+      s
+        ? s
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean)
+        : [],
+    )
+    .pipe(z.array(z.enum(JOB_TYPES, { error: 'Unknown job type.' }))),
+  vehicle: z.stringbool().default(false),
+  maxDistance: z.coerce.number().positive().max(100).optional(),
+  minPay: z.coerce.number().min(0).max(1000).optional(),
+  lat: z.coerce.number().min(-90).max(90).default(CAMPUS.lat),
+  lng: z.coerce.number().min(-180).max(180).default(CAMPUS.lng),
+  sort: z.enum(['soonest', 'pay', 'distance']).default('soonest'),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+// GET /api/jobs?dateRange=week&types=packing,hauling&vehicle=1&maxDistance=3&minPay=15&sort=pay
+router.get(
+  '/',
+  requireAuth,
+  validate({ query: feedQuerySchema }),
+  asyncHandler(async (req, res) => {
+    res.json(await listJobs(req.user._id, req.valid.query));
+  }),
+);
+
+// GET /api/jobs/:id -> job + poster summary + spotsFilled + payPerHour + isOwner + myOffer.
+// Only matches one path segment, so /mine/posted etc. can live anywhere in this file.
+router.get(
+  '/:id',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await getJobDetail(req.params.id, req.user._id));
+  }),
+);
 
 // ---------------------------------------------------------------- Anshul
 // GET /mine/posted (keep ABOVE GET /:id), GET /:id/offers, POST /:id/start, POST /:id/complete
