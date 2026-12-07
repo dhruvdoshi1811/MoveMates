@@ -301,4 +301,164 @@ Your applications, newest first. Each offer has a `job` summary: `id, title, typ
 Only the helper who applied, only while `pending`. `200` → the offer with `status: "withdrawn"`.
 Errors: `400 INVALID_ID`, `401`, `403 FORBIDDEN`, `404 OFFER_NOT_FOUND`, `409 OFFER_NOT_PENDING`.
 
-<!-- Anshul: my posted jobs, offers accept/decline, start/complete, reviews, notifications -->
+## Poster dashboard and job tracking (Anshul)
+
+People in these responses use the same public summary: `{ id, name, avatarUrl, ratingAsHelper, ratingAsPoster, jobsCompleted, vehicle, skills }` (never email).
+
+### `GET /api/jobs/mine/posted`
+
+Your posted jobs grouped by status. Active groups are soonest first; `completed` and `cancelled` are newest first. Each job is the full job (without `acceptedHelpers`) plus `applicantCount` (pending offers), `spotsFilled` and `payPerHour`.
+
+```json
+{
+  "groups": {
+    "open": [
+      {
+        "id": "6b1a…",
+        "title": "Studio move-out",
+        "status": "open",
+        "helpersNeeded": 2,
+        "applicantCount": 3,
+        "spotsFilled": 1,
+        "payPerHour": 20,
+        "…": "…"
+      }
+    ],
+    "confirmed": [],
+    "in_progress": [],
+    "completed": [],
+    "cancelled": []
+  },
+  "total": 1
+}
+```
+
+Errors: `401`.
+
+### `GET /api/jobs/:id/offers`
+
+Poster only. Applicants for the job, oldest first. Withdrawn offers are hidden. Each offer has `helper` as a person summary.
+
+`200` → `{ "items": [ { …offer, "helper": { "id": "…", "name": "Arjun K.", "vehicle": "suv", … } } ], "total": 3, "page": 1, "pageSize": 3 }`.
+Errors: `400 INVALID_ID`, `401`, `403 FORBIDDEN`, `404 JOB_NOT_FOUND`.
+
+### `GET /api/jobs/:id/crew`
+
+The poster and accepted helpers only. Used by the helper's `CrewPanel` on `/jobs/:id` and by the review page. `price` is included only for the poster, and for the viewer's own entry. `reviewedByMe` lists the user ids the viewer has already reviewed on this job.
+
+```json
+{
+  "job": { "id": "6b1a…", "title": "Studio move-out", "status": "completed", "date": "…" },
+  "viewerRole": "helper",
+  "poster": { "id": "6b14…", "name": "Priya S.", "…": "…" },
+  "helpers": [{ "id": "6b15…", "name": "Arjun K.", "price": 60, "…": "…" }],
+  "reviewedByMe": []
+}
+```
+
+Errors: `400 INVALID_ID`, `401`, `403 FORBIDDEN`, `404 JOB_NOT_FOUND`.
+
+### `POST /api/jobs/:id/start`
+
+Poster only. `confirmed → in_progress` and sets `startedAt`. Every crew member gets a `job_started` notification.
+`200` → the job. Errors: `400 INVALID_TRANSITION`, `401`, `403 FORBIDDEN`, `404 JOB_NOT_FOUND`.
+
+### `POST /api/jobs/:id/complete`
+
+Poster only. `in_progress → completed` and sets `completedAt`. Adds 1 to `jobsCompleted` for the poster and every crew member. The crew gets a `job_completed` notification that links to `/my-jobs/:id/review`.
+`200` → the job. Errors: `400 INVALID_TRANSITION`, `401`, `403 FORBIDDEN`, `404 JOB_NOT_FOUND`.
+
+## Offers: poster side (Anshul)
+
+### `POST /api/offers/:id/accept`
+
+Poster only, only while the offer is `pending` and the job is `open`. The helper gets an `offer_accepted` notification.
+
+Auto-fill is atomic. The helper is added to `acceptedHelpers` only if the job is still open and has a free spot, checked in the same database update. Two accepts racing for the last spot cannot over-fill the job; the loser gets `409 JOB_FULL`. When the last spot fills:
+
+- the job becomes `confirmed`
+- every other pending offer becomes `declined`, and those helpers get an `offer_declined` notification
+- the crew gets a `job_confirmed` notification
+
+`200` → `{ "offer": { …offer, "status": "accepted" }, "job": { …job, "status": "confirmed" } }`.
+Errors: `400 INVALID_ID`, `401`, `403 FORBIDDEN`, `404 OFFER_NOT_FOUND`, `409 OFFER_NOT_PENDING`, `409 JOB_NOT_OPEN`, `409 JOB_FULL`.
+
+### `POST /api/offers/:id/decline`
+
+Poster only, only while `pending`. The helper gets an `offer_declined` notification.
+`200` → the offer with `status: "declined"`. Errors: `400 INVALID_ID`, `401`, `403 FORBIDDEN`, `404 OFFER_NOT_FOUND`, `409 OFFER_NOT_PENDING`.
+
+## Reviews (Anshul)
+
+### `POST /api/reviews`
+
+Body: `{ "jobId": "6b1a…", "revieweeId": "6b15…", "rating": 5, "comment": "On time and careful." }`. `rating` is a whole number from 1 to 5. `comment` is optional, at most 1000 characters.
+
+Allowed only on `completed` jobs, only between the poster and an accepted helper (helpers don't review each other), and once per job, reviewer and reviewee. `direction` is set by the server (`poster_to_helper` or `helper_to_poster`). The reviewee's `ratingAsHelper` or `ratingAsPoster` is recomputed from all their reviews, and they get a `review_received` notification.
+
+`201` → the review `{ id, job, reviewer, reviewee, direction, rating, comment, createdAt, updatedAt }`.
+Errors: `400 VALIDATION_ERROR`, `400 JOB_NOT_COMPLETED`, `400 SELF_REVIEW`, `401`, `403 NOT_PARTICIPANT`, `404 JOB_NOT_FOUND`, `409 ALREADY_REVIEWED`.
+
+### `GET /api/reviews/user/:id`
+
+Reviews the user received, newest first. Query: `page` (default 1), `pageSize` (default 20, max 50).
+
+```json
+{
+  "items": [
+    {
+      "id": "6b1d…",
+      "direction": "poster_to_helper",
+      "rating": 5,
+      "comment": "On time and careful.",
+      "reviewer": { "id": "6b14…", "name": "Priya S.", "avatarUrl": "…" },
+      "job": { "id": "6b1a…", "title": "Studio move-out", "type": "full_move" },
+      "createdAt": "…"
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "pageSize": 20
+}
+```
+
+Errors: `400 VALIDATION_ERROR` (bad id), `401`.
+
+## Notifications (Anshul)
+
+Types: `offer_received`, `offer_accepted`, `offer_declined`, `job_confirmed`, `job_started`, `job_completed`, `job_cancelled`, `review_received`. `link` is a client route.
+
+### `GET /api/notifications`
+
+Your notifications, newest first. Query: `page` (default 1), `pageSize` (default 30, max 50). The NavBar polls this with `pageSize=1` every 30 s for the bell badge.
+
+```json
+{
+  "items": [
+    {
+      "id": "6b1e…",
+      "user": "6b14…",
+      "type": "offer_received",
+      "message": "Arjun K. applied at $60 for \"Studio move-out\".",
+      "link": "/my-jobs/6b1a…",
+      "read": false,
+      "createdAt": "…"
+    }
+  ],
+  "total": 12,
+  "page": 1,
+  "pageSize": 30,
+  "unreadCount": 3
+}
+```
+
+Errors: `401`.
+
+### `POST /api/notifications/read-all`
+
+Marks all your notifications read. `200` → `{ "unreadCount": 0 }`. Errors: `401`.
+
+### `POST /api/notifications/:id/read`
+
+Marks one of your notifications read (the list page calls this when you open one). `200` → the notification.
+Errors: `400 INVALID_ID`, `401`, `404 NOTIFICATION_NOT_FOUND`.

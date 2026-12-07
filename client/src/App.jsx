@@ -14,6 +14,11 @@ import Browse from './pages/Jobs/Browse';
 import JobDetail from './pages/Jobs/JobDetail';
 import Apply from './pages/Jobs/Apply';
 import MyApplications from './pages/MyApplications/MyApplications';
+import MyJobs from './pages/MyJobs/MyJobs';
+import PosterJobDetail from './pages/MyJobs/PosterJobDetail';
+import Review from './pages/MyJobs/Review';
+import PublicProfile from './pages/PublicProfile/PublicProfile';
+import Notifications from './pages/Notifications/Notifications';
 
 const DevUI = import.meta.env.DEV ? lazy(() => import('./pages/DevUI/DevUI')) : null;
 
@@ -42,20 +47,11 @@ export default function App() {
             <Route path="/applications" element={<MyApplications />} />
 
             {/* Anshul */}
-            <Route path="/my-jobs" element={<Placeholder title="My jobs" owner="Anshul" />} />
-            <Route
-              path="/my-jobs/:id"
-              element={<Placeholder title="Manage job" owner="Anshul" />}
-            />
-            <Route
-              path="/my-jobs/:id/review"
-              element={<Placeholder title="Leave reviews" owner="Anshul" />}
-            />
-            <Route path="/users/:id" element={<Placeholder title="Profile" owner="Anshul" />} />
-            <Route
-              path="/notifications"
-              element={<Placeholder title="Notifications" owner="Anshul" />}
-            />
+            <Route path="/my-jobs" element={<MyJobs />} />
+            <Route path="/my-jobs/:id" element={<PosterJobDetail />} />
+            <Route path="/my-jobs/:id/review" element={<Review />} />
+            <Route path="/users/:id" element={<PublicProfile />} />
+            <Route path="/notifications" element={<Notifications />} />
 
             {/* Krishna (stretch) */}
             <Route

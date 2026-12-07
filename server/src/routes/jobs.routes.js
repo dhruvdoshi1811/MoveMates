@@ -7,6 +7,13 @@ import { validate } from '../middleware/validate.js';
 import { suggestPrice } from '../services/pricing.service.js';
 import { cancelJob, createJob, updateJob } from '../services/jobs.service.js';
 import { CAMPUS, getJobDetail, listJobs } from '../services/browse.service.js';
+import {
+  completeJob,
+  getCrew,
+  listJobOffers,
+  listPostedJobs,
+  startJob,
+} from '../services/poster.service.js';
 
 const router = Router();
 
@@ -148,6 +155,49 @@ router.get(
 );
 
 // ---------------------------------------------------------------- Anshul
-// GET /mine/posted (keep ABOVE GET /:id), GET /:id/offers, POST /:id/start, POST /:id/complete
+// GET /api/jobs/mine/posted -> { groups: { open: [...], confirmed: [...], ... }, total }
+router.get(
+  '/mine/posted',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await listPostedJobs(req.user._id));
+  }),
+);
+
+// GET /api/jobs/:id/offers -> applicants with helper summaries (poster only)
+router.get(
+  '/:id/offers',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await listJobOffers(req.params.id, req.user._id));
+  }),
+);
+
+// GET /api/jobs/:id/crew -> poster + accepted helpers (poster and crew only)
+router.get(
+  '/:id/crew',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await getCrew(req.params.id, req.user._id));
+  }),
+);
+
+// POST /api/jobs/:id/start -> job (confirmed -> in_progress, poster only)
+router.post(
+  '/:id/start',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await startJob(req.params.id, req.user._id));
+  }),
+);
+
+// POST /api/jobs/:id/complete -> job (in_progress -> completed, poster only)
+router.post(
+  '/:id/complete',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await completeJob(req.params.id, req.user._id));
+  }),
+);
 
 export default router;

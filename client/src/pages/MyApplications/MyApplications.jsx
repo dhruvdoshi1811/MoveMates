@@ -90,7 +90,7 @@ function ApplicationCard({ offer, onWithdrawn }) {
         {job.poster && (
           <span className={styles.poster}>
             <Avatar src={job.poster.avatarUrl} name={job.poster.name} size="sm" />
-            {job.poster.name}
+            <Link to={`/users/${job.poster.id}`}>{job.poster.name}</Link>
           </span>
         )}
       </div>
@@ -100,6 +100,11 @@ function ApplicationCard({ offer, onWithdrawn }) {
       <div className={styles.actions}>
         {offer.status === 'pending' && (
           <WithdrawButton offerId={offer.id} size="sm" variant="ghost" onWithdrawn={onWithdrawn} />
+        )}
+        {offer.status === 'accepted' && job.status === 'completed' && (
+          <Button to={`/my-jobs/${job.id}/review`} size="sm">
+            Rate your poster
+          </Button>
         )}
         <Button to={`/jobs/${job.id}`} state={linkState} size="sm" variant="secondary">
           View job

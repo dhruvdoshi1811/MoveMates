@@ -14,3 +14,12 @@ export const getPriceSuggestion = (params, opts) =>
 /** params: { dateRange, types, vehicle, maxDistance, minPay, lat, lng, sort, page, pageSize } */
 export const listJobs = (params, opts) => api.get('/jobs', { ...opts, query: params });
 export const getJob = (id, opts) => api.get(`/jobs/${id}`, opts);
+
+// ---- Anshul: poster dashboard, applicants, crew, start / complete ----
+/** { groups: { open, confirmed, in_progress, completed, cancelled }, total } */
+export const getMyPostedJobs = (opts) => api.get('/jobs/mine/posted', opts);
+export const getJobOffers = (id, opts) => api.get(`/jobs/${id}/offers`, opts);
+/** { job, viewerRole, poster, helpers, reviewedByMe } — poster and accepted helpers only */
+export const getJobCrew = (id, opts) => api.get(`/jobs/${id}/crew`, opts);
+export const startJob = (id) => api.post(`/jobs/${id}/start`);
+export const completeJob = (id) => api.post(`/jobs/${id}/complete`);

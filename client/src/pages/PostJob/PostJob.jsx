@@ -22,8 +22,7 @@ import {
 } from './postJobForm';
 import styles from './PostJob.module.css';
 
-// TODO(Anshul): switch to `/my-jobs/${id}` once the poster job page exists.
-const jobPagePath = (id) => `/jobs/${id}`;
+const jobPagePath = (id) => `/my-jobs/${id}`;
 
 const hasErrors = (errors) => Object.keys(errors).length > 0;
 // `time` errors are shown with `date`, so editing either clears both.

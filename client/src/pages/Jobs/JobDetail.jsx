@@ -11,6 +11,7 @@ import {
   StarRating,
   StatusTimeline,
 } from '../../components/ui';
+import CrewPanel from '../MyJobs/CrewPanel';
 import WithdrawButton from './WithdrawButton';
 import useJob from './useJob';
 import {
@@ -284,7 +285,7 @@ export default function JobDetail() {
             <Card>
               <h2 className={styles.sectionTitle}>Job status</h2>
               <StatusTimeline status={job.status} />
-              {/* TODO(Anshul): drop <CrewPanel job={job} /> here for accepted helpers. */}
+              {onCrew && <CrewPanel job={job} />}
             </Card>
           )}
 

@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/error.js';
 import { validate } from '../middleware/validate.js';
 import { applyToJob, listMyOffers, withdrawOffer } from '../services/offers.service.js';
+import { acceptOffer, declineOffer } from '../services/poster.service.js';
 
 const router = Router();
 
@@ -54,6 +55,22 @@ router.post(
 );
 
 // ---------------------------------------------------------------- Anshul (poster side)
-// POST /:id/accept, POST /:id/decline
+// POST /api/offers/:id/accept -> { offer, job }. Fills the job when the last spot is taken.
+router.post(
+  '/:id/accept',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await acceptOffer(req.params.id, req.user._id));
+  }),
+);
+
+// POST /api/offers/:id/decline -> offer
+router.post(
+  '/:id/decline',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await declineOffer(req.params.id, req.user._id));
+  }),
+);
 
 export default router;
