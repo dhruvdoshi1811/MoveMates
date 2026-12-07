@@ -188,6 +188,117 @@ Formula: `perHour = 18 + 2 × min(stairsFloors, 4) + (vehicle ? 4 : 0) + (peak w
 
 Errors: `400 VALIDATION_ERROR`, `401`.
 
-<!-- Atharva: jobs feed + detail, offers (apply/withdraw/mine) -->
+## Jobs: feed and detail (Atharva)
+
+### `GET /api/jobs`
+
+The helper feed: only `open` jobs that start in the future, never your own.
+
+| Query         | Default   | Meaning                                                                 |
+| ------------- | --------- | ----------------------------------------------------------------------- |
+| `dateRange`   | `all`     | `today` (until midnight, Champaign time), `week` (next 7 days) or `all` |
+| `types`       | –         | Comma-separated job types, e.g. `packing,hauling`                       |
+| `vehicle`     | `0`       | `1` = only jobs that need a vehicle                                     |
+| `maxDistance` | –         | Miles from `lat`/`lng` to the pickup (max 100)                          |
+| `minPay`      | –         | Minimum `$ / hr` (`budgetPerHelper / estimatedHours`)                   |
+| `lat`, `lng`  | campus    | Search origin. Default `40.1092, -88.2272`                              |
+| `sort`        | `soonest` | `soonest`, `pay` (highest $/hr first) or `distance`                     |
+| `page`        | `1`       |                                                                         |
+| `pageSize`    | `20`      | 1–50                                                                    |
+
+```json
+{
+  "items": [
+    {
+      "id": "6b1a…",
+      "title": "Studio move-out on Green St",
+      "type": "full_move",
+      "date": "2026-12-12T16:00:00.000Z",
+      "estimatedHours": 3,
+      "helpersNeeded": 2,
+      "pickup": {
+        "address": "1010 W Green St, Urbana",
+        "floor": 3,
+        "access": "stairs",
+        "location": { "type": "Point", "coordinates": [-88.22, 40.11] }
+      },
+      "dropoff": {
+        "address": "201 N Goodwin Ave, Urbana",
+        "floor": 0,
+        "access": "ground",
+        "location": { "type": "Point", "coordinates": [-88.22, 40.11] }
+      },
+      "vehicleNeeded": true,
+      "budgetPerHelper": 60,
+      "status": "open",
+      "poster": {
+        "id": "6b14…",
+        "name": "Priya S.",
+        "avatarUrl": "…",
+        "ratingAsPoster": { "avg": 4.8, "count": 12 },
+        "jobsCompleted": 3
+      },
+      "distanceMiles": 0.7,
+      "payPerHour": 20,
+      "spotsFilled": 1
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "pageSize": 20
+}
+```
+
+Errors: `400 VALIDATION_ERROR` (e.g. unknown job type), `401`.
+
+### `GET /api/jobs/:id`
+
+Any logged-in user. Returns the full job plus:
+
+- `poster`: `{ id, name, avatarUrl, ratingAsPoster, jobsCompleted, jobsPosted }` (no email)
+- `payPerHour`, `spotsFilled`
+- `isOwner`: `true` when you posted it
+- `myOffer`: your offer on this job (any status, including `withdrawn`), or `null`
+
+Errors: `400 INVALID_ID`, `401`, `404 JOB_NOT_FOUND`.
+
+## Offers: helper side (Atharva)
+
+### `POST /api/offers`
+
+Body: `{ "jobId": "6b1a…", "price": 75, "message": "Happy to help!", "hasVehicle": true, "canDoStairs": true }`. Only `jobId` is required. `price` is whole dollars (1–5000) and defaults to the job's `budgetPerHelper`. `message` ≤ 500 chars.
+
+`isCounterOffer` is `true` when `price` differs from the budget. The poster gets an `offer_received` notification linking to `/my-jobs/:id`. A helper who withdrew can apply again: the same offer goes back to `pending` with the new details.
+
+`201` → the offer:
+
+```json
+{
+  "id": "6b1c…",
+  "job": "6b1a…",
+  "helper": "6b15…",
+  "price": 75,
+  "isCounterOffer": true,
+  "message": "Happy to help!",
+  "hasVehicle": true,
+  "canDoStairs": true,
+  "status": "pending",
+  "createdAt": "…",
+  "updatedAt": "…"
+}
+```
+
+Errors: `400 VALIDATION_ERROR`, `400 OWN_JOB`, `400 JOB_NOT_OPEN`, `401`, `404 JOB_NOT_FOUND`, `409 ALREADY_APPLIED`.
+
+### `GET /api/offers/mine`
+
+Your applications, newest first. Each offer has a `job` summary: `id, title, type, date, estimatedHours, helpersNeeded, budgetPerHelper, vehicleNeeded, status, pickup.address, dropoff.address, spotsFilled, payPerHour, poster { id, name, avatarUrl }`.
+
+`200` → `{ "items": [ { …offer, "job": { … } } ], "total": 2, "page": 1, "pageSize": 2 }`. Errors: `401`.
+
+### `POST /api/offers/:id/withdraw`
+
+Only the helper who applied, only while `pending`. `200` → the offer with `status: "withdrawn"`.
+Errors: `400 INVALID_ID`, `401`, `403 FORBIDDEN`, `404 OFFER_NOT_FOUND`, `409 OFFER_NOT_PENDING`.
 
 <!-- Anshul: my posted jobs, offers accept/decline, start/complete, reviews, notifications -->

@@ -10,3 +10,7 @@ export const getPriceSuggestion = (params, opts) =>
   api.get('/jobs/price-suggestion', { ...opts, query: params });
 
 // ---- Atharva / Anshul: add your job calls below ----
+// ---- Atharva: feed + detail ----
+/** params: { dateRange, types, vehicle, maxDistance, minPay, lat, lng, sort, page, pageSize } */
+export const listJobs = (params, opts) => api.get('/jobs', { ...opts, query: params });
+export const getJob = (id, opts) => api.get(`/jobs/${id}`, opts);
