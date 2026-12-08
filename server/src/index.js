@@ -10,6 +10,21 @@ async function main() {
     console.log(`MoveMates API listening on http://localhost:${config.port}`);
     if (config.devLoginEnabled) console.log('Dev login is ENABLED (local only).');
   });
+  startKeepAlive();
+}
+
+// Render's free plan sleeps after 15 minutes without traffic. Pinging our own public URL
+// every 10 minutes counts as traffic and keeps it awake. Render sets RENDER_EXTERNAL_URL.
+function startKeepAlive() {
+  const url = process.env.RENDER_EXTERNAL_URL;
+  if (!config.isProduction || !url) return;
+  setInterval(
+    () => {
+      fetch(`${url}/api/health`).catch(() => {});
+    },
+    10 * 60 * 1000,
+  );
+  console.log(`Keep-alive ping enabled for ${url}`);
 }
 
 main().catch((err) => {
