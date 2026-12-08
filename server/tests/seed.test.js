@@ -9,6 +9,7 @@ import {
   hasDemoData,
   DEMO_GOOGLE_ID_PREFIX,
 } from '../scripts/seedDemo.js';
+import { getPeakSchedule } from '../src/services/moveOutWeek.service.js';
 
 const CAMPUS = { lat: 40.1092, lng: -88.2272 };
 
@@ -23,14 +24,14 @@ function milesFromCampus([lng, lat]) {
 }
 
 describe('demo seed data', () => {
-  it('creates ~15 demo users and ~25 jobs covering every status and type', async () => {
+  it('creates ~15 demo users and ~30 jobs covering every status and type', async () => {
     const summary = await seedDemoData();
 
     const users = await User.find();
     const jobs = await Job.find();
     expect(users).toHaveLength(15);
-    expect(jobs).toHaveLength(25);
-    expect(summary).toMatchObject({ users: 15, jobs: 25 });
+    expect(jobs).toHaveLength(31);
+    expect(summary).toMatchObject({ users: 15, jobs: 31 });
     expect(users.every((u) => u.googleId.startsWith(DEMO_GOOGLE_ID_PREFIX))).toBe(true);
     expect(users.every((u) => u.onboarded)).toBe(true);
 
@@ -121,6 +122,16 @@ describe('demo seed data', () => {
       ).length;
       expect(user.jobsCompleted).toBe(done);
     }
+  });
+
+  it('fills the next move-out week so the Move-out week page has jobs with open spots', async () => {
+    await seedDemoData();
+    const me = await createUser();
+    const { days, totals } = await getPeakSchedule(me._id, { window: 'move-out' });
+    expect(totals.jobs).toBeGreaterThanOrEqual(6);
+    expect(totals.openSpots).toBeGreaterThan(0);
+    expect(totals.fullJobs).toBeGreaterThan(0);
+    expect(days.length).toBeGreaterThanOrEqual(3);
   });
 
   it('refuses to seed twice so data is not duplicated', async () => {
