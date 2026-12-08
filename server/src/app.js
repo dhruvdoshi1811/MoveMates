@@ -15,6 +15,7 @@ import jobsRoutes from './routes/jobs.routes.js';
 import offersRoutes from './routes/offers.routes.js';
 import reviewsRoutes from './routes/reviews.routes.js';
 import notificationsRoutes from './routes/notifications.routes.js';
+import moveOutWeekRoutes from './routes/moveOutWeek.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
@@ -57,6 +58,7 @@ export function createApp() {
   api.use('/offers', offersRoutes); // Atharva + Anshul
   api.use('/reviews', reviewsRoutes); // Anshul
   api.use('/notifications', notificationsRoutes); // Anshul
+  api.use('/move-out-week', moveOutWeekRoutes); // Krishna
   api.use(notFoundApi);
   app.use('/api', api);
 
