@@ -236,6 +236,9 @@ export default function Browse() {
             Help fellow students move and get paid. Distances are from {originLabel.toLowerCase()}.
           </p>
         </div>
+        <Button to="/move-out-week" variant="secondary" size="sm" icon="📅">
+          Move-out week
+        </Button>
       </header>
 
       <div className={styles.layout}>

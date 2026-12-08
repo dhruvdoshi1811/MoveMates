@@ -5,6 +5,8 @@
 // with that prefix plus the jobs, offers, reviews and notifications that belong to them.
 import mongoose from 'mongoose';
 import { User, Job, Offer, Review, Notification } from '../src/models/index.js';
+import { resolveWindow } from '../src/services/moveOutWeek.service.js';
+import { campusMidnight, campusParts } from '../src/utils/campusTime.js';
 import { DEMO_USERS, DEMO_JOBS, PLACES } from './demoData.js';
 
 export const DEMO_GOOGLE_ID_PREFIX = 'seed:';
@@ -53,7 +55,21 @@ function jobDate(spec, now) {
     const t = now.getTime() + spec.inHours * HOUR_MS;
     return new Date(Math.ceil(t / (15 * 60000)) * 15 * 60000);
   }
+  if (spec.peakDay !== undefined) return peakDate(spec, now);
   return campusDate(now, spec.day, spec.hour);
+}
+
+/** `peakDay` days into the next move-out week; during the week itself, counted from tomorrow. */
+function peakDate(spec, now) {
+  const w = resolveWindow('move-out', now);
+  const [year, month, first] = w.firstDay.split('-').map(Number);
+  const last = Number(w.lastDay.split('-')[2]);
+  let day = first + spec.peakDay;
+  if (w.active) {
+    const today = campusParts(now).day;
+    day = Math.min(today + 1 + spec.peakDay, last);
+  }
+  return new Date(campusMidnight(year, month, day).getTime() + spec.hour * HOUR_MS);
 }
 
 function place([key, floor, access]) {

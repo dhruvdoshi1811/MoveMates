@@ -12,7 +12,7 @@ export const VEHICLE_RATE = 4;
 export const PEAK_RATE = 3;
 export const RANGE = 5;
 
-const PEAK_WINDOWS = [
+export const PEAK_WINDOWS = [
   { month: 5, from: 1, to: 20, label: 'move-out week' },
   { month: 8, from: 10, to: 31, label: 'move-in week' },
 ];

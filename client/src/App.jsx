@@ -5,7 +5,6 @@ import ProtectedRoute from './components/layout/ProtectedRoute';
 import { Spinner } from './components/ui';
 import Landing from './pages/Landing/Landing';
 import NotFound from './pages/NotFound/NotFound';
-import Placeholder from './pages/Placeholder/Placeholder';
 import Privacy from './pages/Privacy/Privacy';
 import Onboarding from './pages/Onboarding/Onboarding';
 import PostJob from './pages/PostJob/PostJob';
@@ -19,6 +18,7 @@ import PosterJobDetail from './pages/MyJobs/PosterJobDetail';
 import Review from './pages/MyJobs/Review';
 import PublicProfile from './pages/PublicProfile/PublicProfile';
 import Notifications from './pages/Notifications/Notifications';
+import MoveOutWeek from './pages/MoveOutWeek/MoveOutWeek';
 
 const DevUI = import.meta.env.DEV ? lazy(() => import('./pages/DevUI/DevUI')) : null;
 
@@ -54,10 +54,7 @@ export default function App() {
             <Route path="/notifications" element={<Notifications />} />
 
             {/* Krishna (stretch) */}
-            <Route
-              path="/move-out-week"
-              element={<Placeholder title="Move-out week" owner="Krishna" />}
-            />
+            <Route path="/move-out-week" element={<MoveOutWeek />} />
 
             {DevUI && <Route path="/dev/ui" element={<DevUI />} />}
             <Route path="*" element={<NotFound />} />

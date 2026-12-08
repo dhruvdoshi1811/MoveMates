@@ -462,3 +462,68 @@ Marks all your notifications read. `200` → `{ "unreadCount": 0 }`. Errors: `40
 
 Marks one of your notifications read (the list page calls this when you open one). `200` → the notification.
 Errors: `400 INVALID_ID`, `401`, `404 NOTIFICATION_NOT_FOUND`.
+
+---
+
+## Move-out week (Krishna)
+
+### `GET /api/move-out-week`
+
+Upcoming `open` and `confirmed` jobs in a peak window, grouped by day (Champaign time), with the open spots on each day. Peak windows are the same ones the suggested price uses: **move-out** May 1–20 and **move-in** Aug 10–31. Jobs that have already started are left out.
+
+Query: `window=move-out|move-in` (optional). Without it you get the window that's happening now, or else the one that starts next. A window that has already ended this year rolls over to next year.
+
+`200`:
+
+```json
+{
+  "window": {
+    "kind": "move-out",
+    "label": "Move-out week",
+    "start": "2027-05-01T05:00:00.000Z",
+    "end": "2027-05-21T05:00:00.000Z",
+    "firstDay": "2027-05-01",
+    "lastDay": "2027-05-20",
+    "active": false
+  },
+  "days": [
+    {
+      "day": "2027-05-01",
+      "openSpots": 1,
+      "jobs": [
+        {
+          "id": "6b1a…",
+          "title": "Move-out: studio to storage before my flight",
+          "type": "full_move",
+          "status": "open",
+          "date": "2027-05-01T15:00:00.000Z",
+          "estimatedHours": 3,
+          "helpersNeeded": 2,
+          "spotsFilled": 1,
+          "openSpots": 1,
+          "budgetPerHelper": 70,
+          "payPerHour": 23.33,
+          "vehicleNeeded": true,
+          "pickup": {
+            "address": "51 E John St, Champaign, IL 61820",
+            "floor": 3,
+            "access": "elevator"
+          },
+          "isOwn": false,
+          "poster": {
+            "id": "6b14…",
+            "name": "Liam O'Connor",
+            "avatarUrl": "",
+            "ratingAsPoster": { "avg": 0, "count": 0 }
+          }
+        }
+      ]
+    }
+  ],
+  "totals": { "jobs": 6, "openSpots": 6, "fullJobs": 2 }
+}
+```
+
+`openSpots` is `helpersNeeded − spotsFilled` for open jobs and `0` for confirmed ones. Only days that have jobs are listed. Your own jobs are included with `isOwn: true` (the page links them to `/my-jobs/:id`).
+
+Errors: `400 VALIDATION_ERROR` (unknown `window`), `401`.

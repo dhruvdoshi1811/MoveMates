@@ -61,13 +61,13 @@ _Mobile insert (2–3 s): the same wizard at 375px._
 
 ### 1:30–2:00 · Flow 3: Find & apply — Arjun (≈70 words)
 
-**On screen:** Browse → tap **This week** + **Vehicle needed** (URL updates, filter chips appear, "N jobs match") → **Map** toggle with pins around campus → open Priya's job → **Propose a different price** → message → **Send** → "Application sent!" screen.
+**On screen:** Browse → tap **This week** + **Vehicle needed** (URL updates, filter chips appear, "N jobs match") → **Map** toggle with pins around campus → quick cut to **📅 Move-out week** (days with open spots highlighted) → open Priya's job → **Propose a different price** → message → **Send** → "Application sent!" screen.
 
 _Mobile insert (3 s): Filters drawer opened with a thumb at 375px._
 
 **Voice-over:**
 
-> Arjun browses jobs using the filters helpers care about: when, how far, how much it pays, and whether a vehicle is needed. The filters live in the URL, so the Back button and shared links just work. A map shows where the jobs are around campus. He opens Priya's job and proposes a slightly higher price for the stairs. The app tells him he isn't committed until she accepts.
+> Arjun browses jobs using the filters helpers care about: when, how far, how much it pays, and whether a vehicle is needed. The filters live in the URL, so the Back button and shared links just work. A map shows where the jobs are around campus. During move-out week, a day-by-day view shows where helpers are still needed. He opens Priya's job and proposes a slightly higher price for the stairs. The app tells him he isn't committed until she accepts.
 
 ### 2:00–2:30 · Flow 4: Accept, track, review (≈75 words)
 
